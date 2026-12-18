@@ -25,6 +25,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/accounts/",include("apps.accounts.urls")),
+    path("api/", include("apps.profiles.urls")),
 ]
 
 if settings.DEBUG:

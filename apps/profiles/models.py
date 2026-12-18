@@ -31,6 +31,22 @@ class UserProfile(models.Model):
         null=True,
         blank=True
     )
+    bio = models.TextField(
+        max_length=500,
+        blank=True,
+        default=""
+    )
+
+    interests = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    instagram_handle = models.CharField(
+        max_length=300,
+        blank=True,
+        default=""
+    )
 
     created_at = models.DateTimeField(
         auto_now_add=True
