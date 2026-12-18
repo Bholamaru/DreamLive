@@ -200,3 +200,9 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 FRONTEND_URL = config("FRONTEND_URL")
 
 PASSWORD_RESET_TIMEOUT = 60 * 60  # 1 hour
+
+# for render - open admin pannel
+CSRF_TRUSTED_ORIGINS = [
+    "https://dreamlive-s1ma.onrender.com",
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
