@@ -178,3 +178,25 @@ CHANNEL_LAYERS = {
 }
 
 AUTH_USER_MODEL = 'accounts.User'
+
+
+# this for production
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+## this for local
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 465
+
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = True
+
+EMAIL_HOST_USER = config("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+FRONTEND_URL = config("FRONTEND_URL")
+
+PASSWORD_RESET_TIMEOUT = 60 * 60  # 1 hour

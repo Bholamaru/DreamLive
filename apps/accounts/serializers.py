@@ -117,3 +117,40 @@ class UserLoginSerializer(TokenObtainPairSerializer):
         }
 
         return data
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+
+    email = serializers.EmailField(required=True)
+
+
+from django.contrib.auth.password_validation import validate_password
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField(required=True)
+    token = serializers.CharField(required=True)
+
+    new_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    confirm_password = serializers.CharField(
+        write_only=True,
+        required=True
+    )
+
+    def validate(self, attrs):
+
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({
+                "confirm_password": "Passwords do not match."
+            })
+
+        user = self.context.get("user")
+
+        validate_password(
+            attrs["new_password"],
+            user=user
+        )
+
+        return attrs
