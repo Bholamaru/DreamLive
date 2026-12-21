@@ -109,3 +109,131 @@ class PublicUserProfileSerializer(serializers.ModelSerializer):
     def get_instagram_handle(self, obj):
         profile = self.get_user_profile(obj)
         return profile.instagram_handle if profile else ""
+
+
+from rest_framework import serializers
+from apps.accounts.models import User
+from apps.profiles.models import UserProfile
+
+
+class FollowUserListSerializer(serializers.ModelSerializer):
+
+    full_name = serializers.CharField(
+        source="user.full_name"
+    )
+
+    username = serializers.CharField(
+        source="user.username"
+    )
+
+    profile_picture = serializers.SerializerMethodField()
+
+    bio = serializers.CharField(
+    
+        allow_blank=True
+    )
+
+    instagram_handle = serializers.CharField(
+        
+        allow_blank=True
+    )
+
+    class Meta:
+        model = UserProfile
+        fields = [
+            "user_id",
+            "full_name",
+            "username",
+            "profile_picture",
+            "bio",
+            "instagram_handle"
+        ]
+
+    def get_profile_picture(self, obj):
+
+        request = self.context.get("request")
+
+        if obj.profile_picture:
+            if request:
+                return request.build_absolute_uri(
+                    obj.profile_picture.url
+                )
+
+            return obj.profile_picture.url
+
+        return None
+
+
+
+from rest_framework import serializers
+from .models import Post
+
+
+class CreatePostSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Post
+        fields = [
+            "id",
+            "post_type",
+            "media",
+            "description",
+            "created_at"
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at"
+        ]
+
+    def validate(self, attrs):
+
+        media = attrs.get("media")
+        post_type = attrs.get("post_type")
+
+        if not media:
+            raise serializers.ValidationError({
+                "media": "Please upload a photo or video."
+            })
+
+        image_extensions = ["jpg", "jpeg", "png", "webp"]
+        video_extensions = ["mp4", "mov", "webm"]
+
+        extension = media.name.rsplit(".", 1)[-1].lower()
+
+        if post_type == "photo" and extension not in image_extensions:
+            raise serializers.ValidationError({
+                "media": "Please upload a valid photo."
+            })
+
+        if post_type == "video" and extension not in video_extensions:
+            raise serializers.ValidationError({
+                "media": "Please upload a valid video."
+            })
+
+        return attrs
+
+    def create(self, validated_data):
+
+        return Post.objects.create(
+            user=self.context["request"].user,
+            **validated_data
+        )
+
+    def to_representation(self, instance):
+
+        request = self.context.get("request")
+
+        media_url = instance.media.url
+
+        if request:
+            media_url = request.build_absolute_uri(media_url)
+
+        return {
+            "id": instance.id,
+            "user_id": instance.user_id,
+            "post_type": instance.post_type,
+            "media": media_url,
+            "description": instance.description,
+            "created_at": instance.created_at
+        }

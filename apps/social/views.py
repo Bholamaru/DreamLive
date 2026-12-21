@@ -250,3 +250,130 @@ class UserPublicProfileAPIView(APIView):
             "message": "User profile fetched successfully.",
             "user": serializer.data
         })
+
+
+from django.shortcuts import get_object_or_404
+from django.db.models import Q
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+
+from apps.accounts.models import User
+from apps.profiles.models import UserProfile
+
+from .models import FollowRequest
+from .serializers import FollowUserListSerializer
+
+
+class UserFollowersAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+
+        target_user = get_object_or_404(
+            User,
+            id=user_id,
+            is_active=True
+        )
+
+        follower_ids = FollowRequest.objects.filter(
+            recipient=target_user,
+            status="accepted",
+            requester__is_active=True
+        ).values_list(
+            "requester_id",
+            flat=True
+        )
+
+        profiles = UserProfile.objects.filter(
+            user_id__in=follower_ids
+        ).select_related(
+            "user"
+        ).order_by(
+            "-created_at"
+        )
+
+        serializer = FollowUserListSerializer(
+            profiles,
+            many=True,
+            context={"request": request}
+        )
+
+        return Response({
+            "success": True,
+            "user_id": target_user.id,
+            "followers_count": profiles.count(),
+            "followers": serializer.data
+        }, status=status.HTTP_200_OK)
+
+
+class UserFollowingAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+
+        target_user = get_object_or_404(
+            User,
+            id=user_id,
+            is_active=True
+        )
+
+        following_ids = FollowRequest.objects.filter(
+            requester=target_user,
+            status="accepted",
+            recipient__is_active=True
+        ).values_list(
+            "recipient_id",
+            flat=True
+        )
+
+        profiles = UserProfile.objects.filter(
+            user_id__in=following_ids
+        ).select_related(
+            "user"
+        ).order_by(
+            "-created_at"
+        )
+
+        serializer = FollowUserListSerializer(
+            profiles,
+            many=True,
+            context={"request": request}
+        )
+
+        return Response({
+            "success": True,
+            "user_id": target_user.id,
+            "following_count": profiles.count(),
+            "following": serializer.data
+        }, status=status.HTTP_200_OK)
+
+
+
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import (
+    MultiPartParser,
+    FormParser
+)
+
+from .models import Post
+from .serializers import CreatePostSerializer
+
+
+class CreatePostAPIView(generics.CreateAPIView):
+
+    queryset = Post.objects.all()
+
+    serializer_class = CreatePostSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    parser_classes = [
+        MultiPartParser,
+        FormParser
+    ]
