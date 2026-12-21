@@ -12,15 +12,33 @@ urlpatterns = [
         TokenRefreshView.as_view(),
         name="token_refresh"
     ),
-     path(
+    #  path(
+    #     "forgot-password/",
+    #     ForgotPasswordAPIView.as_view(),
+    #     name="forgot_password"
+    # ),
+
+    # path(
+    #     "reset-password/",
+    #     ResetPasswordAPIView.as_view(),
+    #     name="reset_password"
+    # ),
+
+    path(
         "forgot-password/",
         ForgotPasswordAPIView.as_view(),
-        name="forgot_password"
+        name="forgot-password"
+    ),
+
+    path(
+        "verify-reset-otp/",
+        VerifyPasswordOTPAPIView.as_view(),
+        name="verify-reset-otp"
     ),
 
     path(
         "reset-password/",
         ResetPasswordAPIView.as_view(),
-        name="reset_password"
+        name="reset-password"
     ),
 ]
