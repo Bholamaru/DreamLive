@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     # Project apps
     "apps.accounts.apps.AccountsConfig",
     "apps.profiles.apps.ProfilesConfig",
+    "apps.social.apps.SocialConfig",
 ]
 
 MIDDLEWARE = [

@@ -26,6 +26,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/accounts/",include("apps.accounts.urls")),
     path("api/", include("apps.profiles.urls")),
+    path("api/social/", include("apps.social.urls")),
 ]
 
 if settings.DEBUG:
