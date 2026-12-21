@@ -19,4 +19,6 @@ urlpatterns = [
 
     # Followers and following counts
     path("follow-stats/<int:user_id>/",FollowStatsAPIView.as_view(),name="follow-stats"),
+    path("users/<int:user_id>/",UserPublicProfileAPIView.as_view(),name="user-public-profile"),
+
 ]

@@ -196,3 +196,57 @@ class FollowStatsAPIView(APIView):
             "followers_count": counts["followers_count"],
             "following_count": counts["following_count"]
         }, status=status.HTTP_200_OK)
+
+
+
+
+
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+
+from apps.accounts.models import User
+from .models import FollowRequest
+from .serializers import PublicUserProfileSerializer
+
+
+class UserPublicProfileAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+
+        user = get_object_or_404(
+            User.objects.filter(is_active=True)
+            .select_related("profile")
+            .annotate(
+                followers_count=Count(
+                    "received_follow_requests",
+                    filter=Q(
+                        received_follow_requests__status="accepted"
+                    ),
+                    distinct=True
+                ),
+                following_count=Count(
+                    "sent_follow_requests",
+                    filter=Q(
+                        sent_follow_requests__status="accepted"
+                    ),
+                    distinct=True
+                )
+            ),
+            id=user_id
+        )
+
+        serializer = PublicUserProfileSerializer(
+            user,
+            context={"request": request}
+        )
+
+        return Response({
+            "success": True,
+            "message": "User profile fetched successfully.",
+            "user": serializer.data
+        })
