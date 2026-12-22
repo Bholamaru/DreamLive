@@ -32,6 +32,7 @@ from datetime import timedelta
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',  # keep first: makes runserver serve WebSockets
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -49,6 +50,7 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.profiles.apps.ProfilesConfig",
     "apps.social.apps.SocialConfig",
+    "apps.chat.apps.ChatConfig",
 ]
 
 MIDDLEWARE = [
@@ -173,7 +175,10 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [config("REDIS_URL")],
+            "hosts": [{
+                "address": config("REDIS_URL"),
+                "socket_timeout": 30,  # must be longer than Channels' 5s wait
+            }],
         },
     },
 }
