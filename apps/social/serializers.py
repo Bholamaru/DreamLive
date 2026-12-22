@@ -116,53 +116,91 @@ from apps.accounts.models import User
 from apps.profiles.models import UserProfile
 
 
-class FollowUserListSerializer(serializers.ModelSerializer):
+# class FollowUserListSerializer(serializers.ModelSerializer):
 
-    full_name = serializers.CharField(
-        source="user.full_name"
-    )
+#     full_name = serializers.CharField(
+#         source="user.full_name"
+#     )
 
-    username = serializers.CharField(
-        source="user.username"
-    )
+#     username = serializers.CharField(
+#         source="user.username"
+#     )
 
+#     profile_picture = serializers.SerializerMethodField()
+
+#     bio = serializers.CharField(
+    
+#         allow_blank=True
+#     )
+
+#     instagram_handle = serializers.CharField(
+        
+#         allow_blank=True
+#     )
+
+#     class Meta:
+#         model = UserProfile
+#         fields = [
+#             "user_id",
+#             "full_name",
+#             "username",
+#             "profile_picture",
+#             "bio",
+#             "instagram_handle"
+#         ]
+
+#     def get_profile_picture(self, obj):
+
+#         request = self.context.get("request")
+
+#         if obj.profile_picture:
+#             if request:
+#                 return request.build_absolute_uri(
+#                     obj.profile_picture.url
+#                 )
+
+#             return obj.profile_picture.url
+
+#         return None
+
+
+
+from rest_framework import serializers
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+class FollowUserSerializer(serializers.ModelSerializer):
+
+    user_id = serializers.IntegerField(source="id", read_only=True)
     profile_picture = serializers.SerializerMethodField()
 
-    bio = serializers.CharField(
-    
-        allow_blank=True
-    )
-
-    instagram_handle = serializers.CharField(
-        
-        allow_blank=True
-    )
-
     class Meta:
-        model = UserProfile
+        model = User
         fields = [
             "user_id",
             "full_name",
             "username",
             "profile_picture",
-            "bio",
-            "instagram_handle"
         ]
 
     def get_profile_picture(self, obj):
-
         request = self.context.get("request")
 
-        if obj.profile_picture:
-            if request:
-                return request.build_absolute_uri(
-                    obj.profile_picture.url
-                )
+        try:
+            picture = obj.profile.profile_picture
 
-            return obj.profile_picture.url
+            if picture:
+                if request:
+                    return request.build_absolute_uri(picture.url)
+
+                return picture.url
+
+        except (AttributeError, ValueError):
+            pass
 
         return None
-
 
 
 from rest_framework import serializers
@@ -237,3 +275,44 @@ class CreatePostSerializer(serializers.ModelSerializer):
             "description": instance.description,
             "created_at": instance.created_at
         }
+
+
+from rest_framework import serializers
+from .models import Post
+
+
+class PostSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
+    username = serializers.CharField(
+        source="user.username",
+        read_only=True
+    )
+    full_name = serializers.CharField(
+        source="user.full_name",
+        read_only=True
+    )
+
+    media = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Post
+        fields = [
+            "id",
+            "user_id",
+            "username",
+            "full_name",
+            "post_type",
+            "media",
+            "description",
+            "created_at",
+        ]
+
+    def get_media(self, obj):
+        request = self.context.get("request")
+
+        if obj.media:
+            if request:
+                return request.build_absolute_uri(obj.media.url)
+            return obj.media.url
+
+        return None

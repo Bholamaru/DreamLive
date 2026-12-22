@@ -24,5 +24,7 @@ urlpatterns = [
     path("users/<int:user_id>/following/",UserFollowingAPIView.as_view(),name="user-following"),
 
     path("posts/create/",CreatePostAPIView.as_view(),name="create-post"),
+    path("posts/",PostListAPIView.as_view(),name="all-posts"),
+    path("users/<int:user_id>/posts/",UserPostListAPIView.as_view(),name="user-posts"),
 
 ]
