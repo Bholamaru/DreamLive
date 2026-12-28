@@ -1,4 +1,6 @@
 from rest_framework import serializers
+
+from . import services
 from .models import Room
 
 
@@ -11,6 +13,7 @@ class RoomCreateSerializer(serializers.ModelSerializer):
             "room_name",
             "room_profile",
             "room_description",
+            "seat_count",
             "created_by",
             "created_at",
         ]
@@ -26,10 +29,6 @@ class RoomCreateSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
-from rest_framework import serializers
-from .models import Room
-
-
 class RoomListSerializer(serializers.ModelSerializer):
 
     creator_name = serializers.CharField(
@@ -42,6 +41,8 @@ class RoomListSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    online_count = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Room
         fields = [
@@ -49,8 +50,41 @@ class RoomListSerializer(serializers.ModelSerializer):
             "room_name",
             "room_profile",
             "room_description",
+            "seat_count",
+            "online_count",
             "created_by",
             "creator_name",
             "creator_username",
             "created_at",
+        ]
+
+
+class RoomDetailSerializer(serializers.ModelSerializer):
+
+    members = serializers.SerializerMethodField()
+    seats = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Room
+        fields = [
+            "id",
+            "room_name",
+            "room_profile",
+            "room_description",
+            "seat_count",
+            "created_by",
+            "created_at",
+            "members",
+            "seats",
+        ]
+
+    def get_members(self, room):
+        return services.get_members(room)
+
+    def get_seats(self, room):
+        # hide seats of users whose connection has gone stale
+        online = {m["id"] for m in services.get_members(room)}
+        return [
+            seat if seat["user"] and seat["user"]["id"] in online else {**seat, "user": None}
+            for seat in services.get_seats(room)
         ]
