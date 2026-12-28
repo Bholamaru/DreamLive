@@ -28,6 +28,7 @@ urlpatterns = [
     path("api/", include("apps.profiles.urls")),
     path("api/social/", include("apps.social.urls")),
     path("api/chat/", include("apps.chat.urls")),
+    path("api/rooms/", include("apps.rooms.urls")),
 
 ]
 

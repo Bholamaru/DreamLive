@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.profiles.apps.ProfilesConfig",
     "apps.social.apps.SocialConfig",
     "apps.chat.apps.ChatConfig",
+    "apps.rooms.apps.RoomsConfig",
 ]
 
 MIDDLEWARE = [
