@@ -21,8 +21,8 @@ class RoomSocketTests(TransactionTestCase):
     def setUp(self):
         # adjust these fields if your User model needs more
         User = get_user_model()
-        self.ram = User.objects.create_user(username="ram", password="x")
-        self.sam = User.objects.create_user(username="sam", password="x")
+        self.ram = User.objects.create_user(username="ram", email="ram@example.com", password="x")
+        self.sam = User.objects.create_user(username="sam", email="sam@example.com", password="x")
         self.room = Room.objects.create(room_name="Test", created_by=self.ram, seat_count=4)
 
     async def enter(self, user, room_id=None):

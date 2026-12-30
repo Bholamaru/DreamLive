@@ -46,3 +46,62 @@ class RoomDetailAPIView(generics.RetrieveAPIView):
     queryset = Room.objects.all()
     serializer_class = RoomDetailSerializer
     permission_classes = [IsAuthenticated]
+
+
+
+from rest_framework import generics, permissions
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import Gift, GiftTransaction
+from .serializers import GiftSerializer, SendGiftSerializer
+
+
+class GiftListAPIView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = GiftSerializer
+
+    def get_queryset(self):
+        return Gift.objects.all()
+
+
+class SendGiftAPIView(generics.CreateAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SendGiftSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        transaction = serializer.save()
+
+        return Response({
+            "message": "Gift sent successfully.",
+            "data": {
+                "id": transaction.id,
+                "sender_id": transaction.sender_id,
+                "receiver_id": transaction.receiver_id,
+                "gift_id": transaction.gift_id,
+                "gift_name": transaction.gift.name,
+                "sent_at": transaction.sent_at
+            }
+        }, status=201)
+
+
+class SentGiftHistoryAPIView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SendGiftSerializer
+
+    def get_queryset(self):
+        return GiftTransaction.objects.filter(
+            sender=self.request.user
+        ).select_related("gift", "receiver")
+
+
+class ReceivedGiftHistoryAPIView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SendGiftSerializer
+
+    def get_queryset(self):
+        return GiftTransaction.objects.filter(
+            receiver=self.request.user
+        ).select_related("gift", "sender")

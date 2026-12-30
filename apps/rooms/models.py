@@ -87,3 +87,54 @@ class RoomMessage(models.Model):
 
     def __str__(self):
         return f"{self.sender}: {self.message[:30]}"
+
+
+
+from django.db import models
+
+
+class Gift(models.Model):
+    name = models.CharField(max_length=150)
+    img = models.FileField(
+        upload_to="gifts/",
+        blank=True,
+        null=True
+    )
+    description = models.TextField(blank=True, default="")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ["-created_at"]
+
+from django.db import models
+from django.conf import settings
+
+
+class GiftTransaction(models.Model):
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sent_gifts"
+    )
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="received_gifts"
+    )
+    gift = models.ForeignKey(
+        "Gift",
+        on_delete=models.CASCADE,
+        related_name="transactions"
+    )
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.sender} sent {self.gift.name} to {self.receiver}"
+
+    class Meta:
+        ordering = ["-sent_at"]
